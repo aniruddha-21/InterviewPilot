@@ -48,6 +48,8 @@ Voice transport, STT, TTS, VAD, LiveKit, reports, and persistent multi-user stor
 
 Then send each candidate answer to `POST /api/v1/interviews/{session_id}/answer` with `{ "answer": "..." }`.
 
+For a resume-driven session, include the complete object returned by `/resume/plan` as `interview_plan`. Its opening question is used immediately without another LLM call; each later answer is routed through a compact LangGraph state containing only the plan topics, current question, two recent answers, and covered topics.
+
 ## Benchmark locally
 
 With Ollama running and `qwen3:4b` pulled, run this from `backend`:
