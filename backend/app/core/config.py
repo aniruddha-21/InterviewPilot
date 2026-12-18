@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "qwen3:4b"
-    LLM_TIMEOUT_SECONDS: float = 90.0
+    LLM_TIMEOUT_SECONDS: float = 180.0
 
     GOOGLE_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"

@@ -3,6 +3,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import ValidationError
 
 from app.agents.llm_service import LLMServiceError
+from app.core.config import settings
 from app.schemas.candidate import ResumeAnalysis
 from app.schemas.interview import InterviewPlan, InterviewPlanRequest
 from app.services.resume_service import analyze_resume, build_profile, extract_pdf_text, generate_interview_plan
@@ -10,13 +11,27 @@ from app.services.resume_service import analyze_resume, build_profile, extract_p
 router = APIRouter()
 
 
-@router.post("/profile")
-async def create_profile(file: UploadFile = File(...)):
+async def read_pdf(file: UploadFile) -> bytes:
     if file.content_type != "application/pdf":
         raise HTTPException(status_code=415, detail="Please upload a PDF resume.")
-    contents = await file.read()
+
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    contents = await file.read(max_bytes + 1)
     if not contents:
         raise HTTPException(status_code=400, detail="The uploaded PDF is empty.")
+    if len(contents) > max_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Resume exceeds the {settings.MAX_UPLOAD_SIZE_MB} MB upload limit.",
+        )
+    if not contents.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
+    return contents
+
+
+@router.post("/profile")
+async def create_profile(file: UploadFile = File(...)):
+    contents = await read_pdf(file)
     try:
         return build_profile(extract_pdf_text(contents))
     except Exception as exc:
@@ -25,10 +40,9 @@ async def create_profile(file: UploadFile = File(...)):
 
 @router.post("/analyze", response_model=ResumeAnalysis)
 async def analyze_uploaded_resume(file: UploadFile = File(...)):
-    if file.content_type != "application/pdf":
-        raise HTTPException(status_code=415, detail="Please upload a PDF resume.")
+    contents = await read_pdf(file)
     try:
-        text = extract_pdf_text(await file.read())
+        text = extract_pdf_text(contents)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Could not read PDF: {exc}") from exc
     if not text:
