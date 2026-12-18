@@ -1,8 +1,15 @@
 """Measure local Ollama generation latency without starting FastAPI."""
 import asyncio
+from pathlib import Path
+import sys
 from time import perf_counter
 
-from app.agents.llm_service import get_llm
+# Running a file inside scripts/ does not automatically put backend/ on sys.path.
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app.agents.llm_service import LLMServiceError, get_llm
 from app.core.config import settings
 
 PROMPT = "Ask one concise Python backend interview question."
@@ -19,4 +26,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except LLMServiceError as exc:
+        print(f"Benchmark failed: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
