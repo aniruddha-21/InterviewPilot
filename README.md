@@ -36,7 +36,9 @@ Voice transport, STT, TTS, VAD, LiveKit, reports, and persistent multi-user stor
 
 `POST /api/v1/llm/next-question` accepts an answer and returns a Pydantic-validated JSON interview decision, proving that the LLM can safely feed the future interview graph.
 
-`POST /api/v1/resume/profile` accepts a PDF multipart field named `file` and returns extracted text and a preliminary profile.
+`POST /api/v1/resume/profile` accepts a PDF multipart field named `file` and returns a fast deterministic preliminary profile.
+
+`POST /api/v1/resume/analyze` accepts the same PDF and uses one structured LLM call to extract skills, experience, projects, strengths, and targeted interview focus areas. Use `POST /api/v1/resume/plan` with that profile's summary and skills to generate a personalized interview plan.
 
 `POST /api/v1/interviews/start`:
 

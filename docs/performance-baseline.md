@@ -5,6 +5,7 @@ Record local measurements here before adding voice components. The current `POST
 | Date | Provider/model | Prompt | Latency (ms) | GPU VRAM | System RAM | Notes |
 | --- | --- | --- | ---: | --- | --- | --- |
 | | Ollama / qwen3:4b | One Python interview question | | | | |
+| 2026-12-18 | Ollama / qwen3:4b | One Python backend interview question (cold) | 27087.94 | Not recorded | Not recorded | End-to-end local benchmark completed successfully. |
 
 Target for the text milestone: first useful response in under 1.5 seconds after warm-up. Record cold-start results separately.
 

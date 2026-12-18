@@ -2,7 +2,9 @@ import re
 
 import pymupdf
 
-from app.schemas.candidate import CandidateProfile
+from app.agents.llm_service import generate_json
+from app.schemas.candidate import CandidateProfile, ResumeInsight
+from app.schemas.interview import InterviewPlan, InterviewPlanRequest
 
 
 COMMON_SKILLS = (
@@ -30,3 +32,28 @@ def build_profile(text: str) -> CandidateProfile:
         projects=[line for line in lines if "project" in line.lower()][:5],
         raw_resume_text=text,
     )
+
+
+async def analyze_resume(text: str) -> ResumeInsight:
+    """Use one bounded LLM call for judgment; extraction remains deterministic."""
+    prompt = (
+        "Return JSON only with keys name, skills, years_of_experience, experience_summary, "
+        "projects, strengths, interview_focus_areas. Do not invent facts. "
+        "Use [] or null when unknown. Keep each list item concise. "
+        "Analyze this candidate resume:\n\n"
+        f"{text[:12_000]}"
+    )
+    return ResumeInsight.model_validate(await generate_json(prompt))
+
+
+async def generate_interview_plan(request: InterviewPlanRequest) -> InterviewPlan:
+    prompt = (
+        "Return JSON only with keys role, difficulty, estimated_minutes, opening_question, topics, "
+        "evaluation_criteria. topics and evaluation_criteria must each have 3 to 6 concise strings. "
+        "Build a focused technical interview plan from this profile.\n"
+        f"Role: {request.role}\nDifficulty: {request.difficulty}\n"
+        f"Skills: {', '.join(request.candidate_skills) or 'not specified'}\n"
+        f"Summary: {request.candidate_summary}\n"
+        f"Focus areas: {', '.join(request.focus_areas) or 'general fundamentals'}"
+    )
+    return InterviewPlan.model_validate(await generate_json(prompt))
