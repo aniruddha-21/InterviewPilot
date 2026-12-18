@@ -7,3 +7,7 @@ Record local measurements here before adding voice components. The current `POST
 | | Ollama / qwen3:4b | One Python interview question | | | | |
 
 Target for the text milestone: first useful response in under 1.5 seconds after warm-up. Record cold-start results separately.
+
+## How to collect
+
+Run `python scripts/benchmark_llm.py` from `backend` after setting `PYTHONPATH=.`. The script records one complete request; run it after starting Ollama (cold) and immediately again (warm).

@@ -30,7 +30,11 @@ Voice transport, STT, TTS, VAD, LiveKit, reports, and persistent multi-user stor
 
 `GET /api/v1/health` verifies the backend.
 
-`POST /api/v1/llm/test` accepts `{ "prompt": "Ask one Python interview question." }` and returns the response plus latency.
+`GET /api/v1/llm/status` checks whether Ollama is reachable and whether the configured model has been pulled.
+
+`POST /api/v1/llm/test` accepts `{ "prompt": "Ask one Python interview question." }` and returns the response plus latency. Provider failures return a clear `503` instead of an opaque server error.
+
+`POST /api/v1/llm/next-question` accepts an answer and returns a Pydantic-validated JSON interview decision, proving that the LLM can safely feed the future interview graph.
 
 `POST /api/v1/resume/profile` accepts a PDF multipart field named `file` and returns extracted text and a preliminary profile.
 
@@ -41,6 +45,17 @@ Voice transport, STT, TTS, VAD, LiveKit, reports, and persistent multi-user stor
 ```
 
 Then send each candidate answer to `POST /api/v1/interviews/{session_id}/answer` with `{ "answer": "..." }`.
+
+## Benchmark locally
+
+With Ollama running and `qwen3:4b` pulled, run this from `backend`:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/benchmark_llm.py
+```
+
+Copy the output latency into `docs/performance-baseline.md`. Run once after a cold start and again after the model is warm.
 
 ## Design principles
 
