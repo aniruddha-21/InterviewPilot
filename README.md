@@ -24,7 +24,17 @@ Voice transport, STT, TTS, VAD, LiveKit, reports, and persistent multi-user stor
    uvicorn app.main:app --reload
    ```
 
-4. Open `http://127.0.0.1:8000/docs`.
+4. Open `http://127.0.0.1:8000/demo/` for the interview demo, or `http://127.0.0.1:8000/docs` for Swagger.
+
+## Demo flow
+
+The no-build demo at `/demo/` is designed for a fast presentation:
+
+1. Enter the target role, candidate skills, and a short experience summary.
+2. Select **Generate plan & start interview**.
+3. Answer each interviewer prompt; the conversation stays in one browser view and the next question adapts to the latest answer.
+
+The page uses the same FastAPI endpoints as Swagger, so it remains fully local and works with the configured Ollama model.
 
 ## API quick start
 

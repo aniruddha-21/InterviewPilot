@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InterviewPilot — AI Mock Interview</title>
+  <style>
+    :root { --ink:#eaf1ff; --muted:#9eacc8; --panel:#121a2b; --line:#263552; --blue:#6d8cff; --mint:#54d7b1; --bg:#070b14; }
+    * { box-sizing:border-box; } body { margin:0; background:radial-gradient(circle at 12% 0%,#17274b 0,transparent 33%),var(--bg); color:var(--ink); font:15px Inter,ui-sans-serif,system-ui,sans-serif; min-height:100vh; }
+    .wrap { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:28px 0 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; } .brand { font-size:22px; font-weight:800; letter-spacing:-.7px; } .brand span { color:var(--mint); } .badge { color:var(--mint); border:1px solid #2c725e; background:#0d2925; border-radius:999px; padding:7px 11px; font-size:12px; }
+    .hero { max-width:700px; margin:32px 0; } h1 { margin:0 0 12px; font-size:clamp(32px,5vw,54px); line-height:1.02; letter-spacing:-2px; } .hero p { color:var(--muted); font-size:17px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; } .card { background:rgba(18,26,43,.92); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.2); }
+    .card h2 { margin:0 0 4px; font-size:17px; } .card .sub { color:var(--muted); margin:0 0 18px; font-size:13px; line-height:1.45; }
+    label { color:#c5d0e8; display:block; font-size:12px; font-weight:700; margin:13px 0 6px; } input,textarea,select { width:100%; border:1px solid #344563; border-radius:9px; background:#0a1120; color:var(--ink); padding:10px 11px; font:inherit; outline:none; } textarea { min-height:86px; resize:vertical; } input:focus,textarea:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(109,140,255,.14); }
+    button { cursor:pointer; border:0; border-radius:9px; padding:11px 14px; font-weight:800; color:#07111e; background:var(--mint); font:inherit; } button:hover { filter:brightness(1.08); } button:disabled { opacity:.55; cursor:wait; } .secondary { color:#c8d5ed; background:#202e49; }
+    .session { min-height:500px; display:flex; flex-direction:column; } .session-head { display:flex; align-items:start; justify-content:space-between; gap:15px; border-bottom:1px solid var(--line); padding-bottom:18px; } .eyebrow { color:var(--mint); font-size:11px; font-weight:900; letter-spacing:1px; text-transform:uppercase; } #topic { color:var(--muted); font-size:13px; margin-top:5px; } #messages { flex:1; padding:20px 0; display:flex; flex-direction:column; gap:16px; } .empty { color:var(--muted); margin:auto; text-align:center; max-width:320px; line-height:1.5; } .message { max-width:88%; padding:14px 15px; border-radius:12px; line-height:1.5; white-space:pre-wrap; } .interviewer { background:#1b2842; border:1px solid #304365; align-self:flex-start; } .candidate { background:#12362f; border:1px solid #246c5a; align-self:flex-end; } .speaker { font-size:10px; color:var(--mint); font-weight:900; letter-spacing:.8px; margin-bottom:6px; } .answer-box { border-top:1px solid var(--line); padding-top:16px; display:flex; gap:9px; } .answer-box textarea { min-height:50px; height:50px; } .status { min-height:20px; color:var(--muted); font-size:12px; margin-top:11px; } .error { color:#ff9ea7; } .meta { color:var(--muted); font-size:12px; text-align:right; }
+    @media(max-width:800px) { .grid { grid-template-columns:1fr; } .wrap { width:min(100% - 22px,1120px); } header { margin-bottom:12px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div class="brand">Interview<span>Pilot</span></div><div class="badge" id="service-status">● Local AI ready</div></header>
+    <section class="hero"><h1>Practice interviews that adapt to your answers.</h1><p>Create a tailored Python interview plan, then have a realistic text conversation with a local Qwen-powered interviewer.</p></section>
+    <section class="grid">
+      <aside class="card"><h2>Candidate brief</h2><p class="sub">Use your resume analysis results here, or start with the demo defaults.</p>
+        <label for="role">Target role</label><input id="role" value="Python Developer">
+        <label for="skills">Skills <small>(comma-separated)</small></label><input id="skills" value="Python, FastAPI, SQL">
+        <label for="difficulty">Difficulty</label><select id="difficulty"><option value="junior">Junior</option><option value="mid" selected>Mid-level</option><option value="senior">Senior</option></select>
+        <label for="summary">Experience summary</label><textarea id="summary">Python developer with backend API experience and an interest in clean, testable systems.</textarea>
+        <label for="focus">Focus areas <small>(comma-separated)</small></label><input id="focus" value="FastAPI, SQL, testing">
+        <p class="status" id="setup-status"></p><button id="start">Generate plan & start interview</button>
+      </aside>
+      <section class="card session"><div class="session-head"><div><div class="eyebrow">AI interviewer</div><div id="topic">Waiting for your candidate brief</div></div><div class="meta" id="turns">0 turns</div></div>
+        <div id="messages"><div class="empty">Your tailored interview will appear here. The first model request can take longer while Qwen warms up.</div></div>
+        <div class="answer-box"><textarea id="answer" placeholder="Answer the current interview question..." disabled></textarea><button id="send" class="secondary" disabled>Send answer</button></div><p class="status" id="interview-status"></p>
+      </section>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id); let sessionId = null;
+    const values = () => ({ role:byId('role').value.trim(), difficulty:byId('difficulty').value, candidate_skills:byId('skills').value.split(',').map(x=>x.trim()).filter(Boolean), candidate_summary:byId('summary').value.trim(), focus_areas:byId('focus').value.split(',').map(x=>x.trim()).filter(Boolean) });
+    const setStatus = (id,text,error=false) => { const el=byId(id); el.textContent=text; el.className=`status${error?' error':''}`; };
+    function addMessage(kind, text) { const empty=byId('messages').querySelector('.empty'); if(empty) empty.remove(); const box=document.createElement('article'); box.className=`message ${kind}`; const who=document.createElement('div'); who.className='speaker'; who.textContent=kind==='interviewer'?'INTERVIEWER':'YOU'; const body=document.createElement('div'); body.textContent=text; box.append(who,body); byId('messages').append(box); box.scrollIntoView({behavior:'smooth',block:'end'}); }
+    async function request(url, options) { const response=await fetch(url,options); const data=await response.json(); if(!response.ok) throw new Error(data.detail || 'Request failed'); return data; }
+    function applyTurn(turn) { byId('topic').textContent=`Topic: ${turn.topic} · ${turn.difficulty} level`; byId('turns').textContent=`${turn.turn_count} turn${turn.turn_count===1?'':'s'}`; addMessage('interviewer',turn.question); }
+    byId('start').onclick = async () => { const button=byId('start'); const brief=values(); if(!brief.role || !brief.candidate_summary) return setStatus('setup-status','Add a role and candidate summary first.',true); button.disabled=true; setStatus('setup-status','Creating a tailored plan…'); try { const plan=await request('/api/v1/resume/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(brief)}); const turn=await request('/api/v1/interviews/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:brief.role,skills:brief.candidate_skills,difficulty:brief.difficulty,candidate_summary:brief.candidate_summary,interview_plan:plan})}); sessionId=turn.session_id; byId('answer').disabled=false; byId('send').disabled=false; byId('answer').focus(); byId('messages').innerHTML=''; applyTurn(turn); setStatus('setup-status','Interview plan ready.'); } catch(error) { setStatus('setup-status',error.message,true); } finally { button.disabled=false; } };
+    byId('send').onclick = async () => { const answer=byId('answer').value.trim(); if(!sessionId || !answer) return; byId('send').disabled=true; addMessage('candidate',answer); byId('answer').value=''; setStatus('interview-status','Thinking about your answer…'); try { const turn=await request(`/api/v1/interviews/${sessionId}/answer`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})}); applyTurn(turn); setStatus('interview-status',''); } catch(error) { setStatus('interview-status',error.message,true); } finally { byId('send').disabled=false; byId('answer').focus(); } };
+    byId('answer').addEventListener('keydown', event => { if(event.key==='Enter' && (event.ctrlKey || event.metaKey)) byId('send').click(); });
+  </script>
+</body>
+</html>
