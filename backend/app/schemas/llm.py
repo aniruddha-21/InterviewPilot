@@ -10,6 +10,7 @@ class InterviewDecision(BaseModel):
     topic: str = Field(min_length=1)
     difficulty: str = Field(pattern="^(junior|mid|senior)$")
     follow_up: bool
+    feedback: str = Field(default="", max_length=180)
 
 
 class StructuredDecisionRequest(BaseModel):

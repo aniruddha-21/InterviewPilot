@@ -17,6 +17,8 @@ class Session:
     current_topic: str = "fundamentals"
     covered_topics: list[str] = field(default_factory=list)
     recent_answers: list[str] = field(default_factory=list)
+    asked_questions: list[str] = field(default_factory=list)
+    latest_feedback: str | None = None
 
 
 class InterviewService:
@@ -61,11 +63,15 @@ class InterviewService:
             "opening_question": session.opening_question,
             "recent_answers": session.recent_answers,
             "covered_topics": session.covered_topics,
+            "asked_questions": session.asked_questions,
             "question": "",
             "topic": session.current_topic,
+            "feedback": None,
         })
         session.current_question = result["question"]
         session.current_topic = result["topic"]
+        session.latest_feedback = result["feedback"]
+        session.asked_questions.append(session.current_question)
 
     def _turn(self, session_id: str) -> InterviewTurn:
         session = self.sessions[session_id]
@@ -76,6 +82,7 @@ class InterviewService:
             difficulty=session.difficulty,
             covered_topics=session.covered_topics,
             turn_count=len(session.recent_answers),
+            feedback=session.latest_feedback,
         )
 
 

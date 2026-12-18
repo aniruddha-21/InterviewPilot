@@ -22,14 +22,4 @@ app.include_router(
 )
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
-app.mount("/demo", StaticFiles(directory=FRONTEND_DIR, html=True), name="demo")
-
-
-@app.get("/")
-async def root():
-
-    return {
-        "application": "InterviewPilot",
-        "status": "running",
-        "version": "1.0.0"
-    }
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

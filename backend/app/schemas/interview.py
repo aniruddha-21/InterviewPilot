@@ -29,6 +29,7 @@ class InterviewTurn(BaseModel):
     difficulty: str
     covered_topics: list[str]
     turn_count: int
+    feedback: str | None = None
 
 
 class InterviewPlanRequest(BaseModel):
